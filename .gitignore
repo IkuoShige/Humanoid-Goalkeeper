@@ -67,3 +67,5 @@ legged_gym/legged_gym/scripts/wandb
 # other
 *.egg-info
 __pycache__
+third_party/
+*.whl
