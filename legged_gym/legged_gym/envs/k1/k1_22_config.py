@@ -25,52 +25,52 @@ class K122Cfg(LeggedRobotCfg):
 
     class commands:
         class ranges_0:
-            height = [0.4, 1.2]
-            width  = [0.2, 1.2]
-            maxh   = [0.3, 1.5]
-            maxw   = [0.0, 1.8]
-            evalh  = [0.3, 1.5]
-            evalw  = [0.0, 1.5]
+            height = [0.45, 1.15]
+            width  = [0.2, 0.95]
+            maxh   = [0.35, 1.35]
+            maxw   = [0.0, 1.25]
+            evalh  = [0.35, 1.35]
+            evalw  = [0.0, 1.15]
 
         class ranges_1:
-            height = [0.4, 1.2]
-            width  = [-1.2, -0.2]
-            maxh   = [0.3, 1.5]
-            maxw   = [-1.8, -0.0]
-            evalh  = [0.3, 1.5]
-            evalw  = [-1.5, 0.0]
+            height = [0.45, 1.15]
+            width  = [-0.95, -0.2]
+            maxh   = [0.35, 1.35]
+            maxw   = [-1.25, 0.0]
+            evalh  = [0.35, 1.35]
+            evalw  = [-1.15, 0.0]
 
         class ranges_2:
-            height = [1.2, 1.6]
-            width  = [0.0, 1.0]
-            maxh   = [1.2, 1.8]
-            maxw   = [0.0, 1.5]
-            evalh  = [1.2, 1.8]
-            evalw  = [0.0, 1.5]
+            height = [1.05, 1.45]
+            width  = [0.0, 0.75]
+            maxh   = [1.0, 1.6]
+            maxw   = [0.0, 1.05]
+            evalh  = [1.0, 1.6]
+            evalw  = [0.0, 1.0]
 
         class ranges_3:
-            height = [1.2, 1.6]
-            width  = [-1.0, 0.0]
-            maxh   = [1.2, 1.8]
-            maxw   = [-1.5, 0.0]
-            evalh  = [1.2, 1.8]
-            evalw  = [-1.5, 0.0]
+            height = [1.05, 1.45]
+            width  = [-0.75, 0.0]
+            maxh   = [1.0, 1.6]
+            maxw   = [-1.05, 0.0]
+            evalh  = [1.0, 1.6]
+            evalw  = [-1.0, 0.0]
 
         class ranges_4:
-            height = [0.1, 0.3]
-            width  = [0.2, 1.2]
-            maxh   = [0.1, 0.3]
-            maxw   = [0.0, 1.8]
-            evalh  = [0.1, 0.3]
-            evalw  = [0.0, 1.5]
+            height = [0.15, 0.35]
+            width  = [0.2, 0.95]
+            maxh   = [0.1, 0.45]
+            maxw   = [0.0, 1.25]
+            evalh  = [0.1, 0.45]
+            evalw  = [0.0, 1.15]
 
         class ranges_5:
-            height = [0.1, 0.3]
-            width  = [-1.2, -0.2]
-            maxh   = [0.1, 0.3]
-            maxw   = [-1.8, -0.0]
-            evalh  = [0.1, 0.3]
-            evalw  = [-1.5, -0.0]
+            height = [0.15, 0.35]
+            width  = [-0.95, -0.2]
+            maxh   = [0.1, 0.45]
+            maxw   = [-1.25, 0.0]
+            evalh  = [0.1, 0.45]
+            evalw  = [-1.15, 0.0]
 
     class init_state(LeggedRobotCfg.init_state):
         pos = [0.0, 0.0, 0.8]
@@ -228,38 +228,39 @@ class K122Cfg(LeggedRobotCfg):
         randomize_actuation_offset = True
         actuation_offset_range = [-0.01, 0.01]
         randomize_payload_mass = True
-        payload_mass_range = [-5, 10]
+        payload_mass_range = [-1, 3]
         randomize_com_displacement = True
-        com_displacement_range = [-0.1, 0.1]
+        com_displacement_range = [-0.03, 0.03]
         randomize_link_mass = True
-        link_mass_range = [0.8, 1.2]
+        link_mass_range = [0.9, 1.1]
         randomize_friction = True
-        friction_range = [0.1, 2.0]
+        friction_range = [0.6, 1.5]
         randomize_restitution = True
-        restitution_range = [0.0, 1.0]
+        restitution_range = [0.0, 0.4]
         randomize_kp = True
-        kp_range = [0.8, 1.2]
+        kp_range = [0.9, 1.1]
         randomize_kd = True
-        kd_range = [0.8, 1.2]
+        kd_range = [0.9, 1.1]
         randomize_initial_joint_pos = True
-        continue_keep = True
-        initial_joint_pos_scale = [0.5, 1.5]
-        initial_joint_pos_offset = [-0.1, 0.1]
+        continue_keep = False
+        initial_joint_pos_scale = [0.85, 1.15]
+        initial_joint_pos_offset = [-0.05, 0.05]
         push_robots = True
         push_interval_s = 15
         max_push_vel_xy = 1.5
         ball_interval_s = 0.5
-        max_ball_vel = 0.5
+        max_ball_vel = 0.2
         delay = True
 
     class rewards:
         class scales:
-            eereach = 10.0
-            success = 5.0
-            stopball = 100.0
+            eereach = 12.0
+            hand_dist_progress = 30.0
+            success = 12.0
+            stopball = 160.0
             stayonline = -2.0
             noretreat = -2.0
-            successland = 4.0
+            successland = 6.0
             feetorientaion = 3.0
             penalize_sharpcontact = -100.
             penalize_kneeheight = -100.
@@ -273,9 +274,9 @@ class K122Cfg(LeggedRobotCfg):
             smoothness = -0.1
             torques = -1e-5
             dof_vel = -5e-4
-            dof_pos_limits = -3.0
+            dof_pos_limits = -2.0
             dof_vel_limits = -2.0
-            torque_limits = -3.0
+            torque_limits = -2.0
             # K1 has no waist DoF — drop waist-pitch deviation penalty.
 
         only_positive_rewards = False
@@ -286,6 +287,7 @@ class K122Cfg(LeggedRobotCfg):
         target_dof_pos_sigma = -20
         tracking_sigma = 0.25
         catch_sigma = 5.0
+        progress_clip = 0.05
         soft_dof_pos_limit = 0.9
         soft_dof_vel_limit = 0.9
         soft_torque_limit = 0.95
@@ -301,7 +303,7 @@ class K122Cfg(LeggedRobotCfg):
         obs_type = 'dof'
         # K1 has 22 DoFs; AMP discriminator gets full body x 2 stacked frames.
         num_obs = 22 * 2
-        amp_coef = 0.4
+        amp_coef = 0.15
         num_steps = 2
 
 

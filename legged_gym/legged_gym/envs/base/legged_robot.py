@@ -150,9 +150,12 @@ class LeggedRobot(BaseTask):
 
         # return clipped obs, clipped states (None), rewards, dones and infos
         clip_obs = self.cfg.normalization.clip_observations
+        self.rew_buf = torch.nan_to_num(self.rew_buf, nan=0.0, posinf=0.0, neginf=0.0)
         self.obs_buf = torch.clip(self.obs_buf, -clip_obs, clip_obs)
+        self.obs_buf = torch.nan_to_num(self.obs_buf, nan=0.0, posinf=clip_obs, neginf=-clip_obs)
         if self.privileged_obs_buf is not None:
             self.privileged_obs_buf = torch.clip(self.privileged_obs_buf, -clip_obs, clip_obs)
+            self.privileged_obs_buf = torch.nan_to_num(self.privileged_obs_buf, nan=0.0, posinf=clip_obs, neginf=-clip_obs)
 
         return self.obs_buf, self.privileged_obs_buf, self.rew_buf, self.reset_buf, self.extras, termination_ids, termination_priveleged_obs
 
@@ -160,7 +163,7 @@ class LeggedRobot(BaseTask):
         """ with keys
         """
 
-        return self.dof_pos.clone()
+        return torch.nan_to_num(self.dof_pos.clone(), nan=0.0, posinf=0.0, neginf=0.0)
 
 
 
@@ -231,6 +234,9 @@ class LeggedRobot(BaseTask):
         env_ids = self.reset_buf.nonzero(as_tuple=False).flatten()
 
         termination_privileged_obs = self.compute_termination_observations(env_ids)
+        clip_obs = self.cfg.normalization.clip_observations
+        termination_privileged_obs = torch.clip(termination_privileged_obs, -clip_obs, clip_obs)
+        termination_privileged_obs = torch.nan_to_num(termination_privileged_obs, nan=0.0, posinf=clip_obs, neginf=-clip_obs)
 
         self.reset_idx(env_ids)
 
@@ -375,8 +381,11 @@ class LeggedRobot(BaseTask):
         for i in range(len(self.reward_functions)):
             name = self.reward_names[i]
             rew = self.reward_functions[i]() * self.reward_scales[name]
+            rew = torch.nan_to_num(rew, nan=0.0, posinf=0.0, neginf=0.0)
             self.rew_buf += rew
             self.episode_sums[name] += rew
+
+        self.last_dist[:] = torch.nan_to_num(self.dist, nan=5.0, posinf=5.0, neginf=5.0)
 
 
         if self.cfg.rewards.only_positive_rewards:
@@ -720,6 +729,7 @@ class LeggedRobot(BaseTask):
         self.stop_flag[ball_ids] = 0.
         self.success_flag[ball_ids] = 0.
         self.dist[ball_ids] = 5.0
+        self.last_dist[ball_ids] = 5.0
         
         self.ball_last[ball_ids] = 0.
         self.vanish_step[ball_ids] = torch.randint(low=0, high=30, size=(len(ball_ids),), device=self.device)
@@ -967,6 +977,7 @@ class LeggedRobot(BaseTask):
 
         self.catchstep = 50 * torch.ones(self.num_envs, dtype = torch.int, device= self.device)
         self.dist = 5 * torch.ones(self.num_envs, dtype = torch.float, device= self.device)
+        self.last_dist = self.dist.clone()
         self.ball_vel = torch.zeros(self.num_envs, dtype = torch.float, device= self.device)
         self.has_in_air = torch.zeros(self.num_envs, dtype = torch.bool, device= self.device)
         self.static_obs = torch.zeros(self.num_envs, 3, dtype = torch.float, device= self.device)
@@ -1401,6 +1412,17 @@ class LeggedRobot(BaseTask):
 
     def _reward_success(self):
         return (self.success_flag + 1.0) * (self.dist < self.cfg.rewards.strict_th)
+
+    def _reward_hand_dist_progress(self):
+        progress_clip = getattr(self.cfg.rewards, "progress_clip", 0.05)
+        progress = torch.clamp(self.last_dist - self.dist, min=0.0, max=progress_clip)
+        active_ball = (
+            (self.ball_states[:, 0] - self.env_origins[:, 0] > 0.0)
+            & (self.catchstep > 0)
+            & (self.stop_flag == 0)
+        )
+        upright = 1 - torch.clip(torch.sum(torch.square(self.projected_gravity[:, :2]), dim=1), 0., 1.0)
+        return progress * active_ball * upright
 
     
 
